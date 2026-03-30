@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beautiful Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --calc-bg: rgba(255, 255, 255, 0.05);
+            --calc-border: rgba(255, 255, 255, 0.1);
+            --calc-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --btn-bg: rgba(255, 255, 255, 0.1);
+            --btn-hover: rgba(255, 255, 255, 0.15);
+            --btn-active: rgba(255, 255, 255, 0.05);
+            --accent-bg: #3b82f6;
+            --accent-hover: #2563eb;
+            --error-color: #ef4444;
+            --success-color: #10b981;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .calculator-container {
+            background: var(--calc-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--calc-border);
+            border-radius: 24px;
+            padding: 32px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: var(--calc-shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .calculator-container:hover {
+            transform: translateY(-5px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            margin: 8px 0 0;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--calc-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 16px;
+            font-family: 'Inter', sans-serif;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .input-field:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+
+        .operations {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .op-btn-wrapper {
+            position: relative;
+        }
+
+        .op-btn {
+            width: 100%;
+            padding: 16px 0;
+            background: var(--btn-bg);
+            border: 1px solid var(--calc-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .op-btn:hover {
+            background: var(--btn-hover);
+            transform: scale(1.05);
+        }
+
+        .op-btn:active {
+            background: var(--btn-active);
+            transform: scale(0.95);
+        }
+
+        /* Hide radio inputs visually */
+        input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        input[type="radio"]:checked + .op-btn {
+            background: var(--accent-bg);
+            border-color: var(--accent-bg);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+            color: white;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--accent-bg);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .submit-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-box {
+            margin-top: 24px;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            animation: slideUp 0.3s ease forwards;
+        }
+
+        .result-label {
+            font-size: 12px;
+            color: var(--success-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: 32px;
+            font-weight: 600;
+            color: white;
+            word-break: break-all;
+        }
+
+        .error-box {
+            margin-top: 24px;
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            font-size: 14px;
+            animation: slideUp 0.3s ease forwards;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator-container">
+    <div class="header">
+        <h1>Calculate</h1>
+        <p>Simple & Elegant</p>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="input-group">
+            <label for="num1">First Number</label>
+            <input type="number" step="any" id="num1" name="num1" class="input-field" required placeholder="0.0" value="{{ request.POST.num1 }}">
+        </div>
+
+        <div class="input-group">
+            <label for="num2">Second Number</label>
+            <input type="number" step="any" id="num2" name="num2" class="input-field" required placeholder="0.0" value="{{ request.POST.num2 }}">
+        </div>
+
+        <div class="input-group">
+            <label>Operation</label>
+            <div class="operations">
+                <label class="op-btn-wrapper">
+                    <input type="radio" name="operation" value="add" {% if request.POST.operation == 'add' or not request.POST.operation %}checked{% endif %}>
+                    <div class="op-btn">+</div>
+                </label>
+                <label class="op-btn-wrapper">
+                    <input type="radio" name="operation" value="subtract" {% if request.POST.operation == 'subtract' %}checked{% endif %}>
+                    <div class="op-btn">−</div>
+                </label>
+                <label class="op-btn-wrapper">
+                    <input type="radio" name="operation" value="multiply" {% if request.POST.operation == 'multiply' %}checked{% endif %}>
+                    <div class="op-btn">×</div>
+                </label>
+                <label class="op-btn-wrapper">
+                    <input type="radio" name="operation" value="divide" {% if request.POST.operation == 'divide' %}checked{% endif %}>
+                    <div class="op-btn">÷</div>
+                </label>
+            </div>
+        </div>
+
+        <button type="submit" class="submit-btn">= Calculate Result</button>
+    </form>
+
+    {% if result is not None %}
+    <div class="result-box">
+        <div class="result-label">Result</div>
+        <div class="result-value">{{ result }}</div>
+    </div>
+    {% endif %}
+
+    {% if error %}
+    <div class="error-box">
+        {{ error }}
+    </div>
+    {% endif %}
+</div>
+
+</body>
+</html>
